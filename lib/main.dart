@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'login.dart';
 import 'signup_page.dart';
 import 'onboarding_screen.dart';
-import 'chatbot_page.dart';
 
 
 void main() {
@@ -26,12 +25,11 @@ class MyApp extends StatelessWidget {
         scaffoldBackgroundColor: Colors.black,
         useMaterial3: true,
       ),
-      initialRoute: '/login',
+      initialRoute: '/',
       routes: {
-        '/onboarding': (context) => OnboardingScreen(),
+        '/login': (context) => const LoginPage(),
+        '/': (context) => OnboardingScreen(),
         '/signup': (context) => SignupPage(),
-        '/chatbot': (context) => ChatBotPage(),
-        '/login': (context) => const LoginPage(), // Temporarily disabled
       },
     );
   }
