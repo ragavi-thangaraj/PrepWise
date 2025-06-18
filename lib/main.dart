@@ -26,8 +26,8 @@ class MyApp extends StatelessWidget {
       ),
       initialRoute: '/',
       routes: {
-        '/': (context) => const LoginPage(),
-        '/onboarding': (context) => OnboardingScreen(),
+        '/login': (context) => const LoginPage(),
+        '/': (context) => OnboardingScreen(),
         '/signup': (context) => SignupPage(),
       },
     );
