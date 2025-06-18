@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'signup_page.dart';
 import 'onboarding_screen.dart';
 
+
 void main() {
   runApp(const MyApp());
 }

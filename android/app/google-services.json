@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "635579991644",
+    "project_id": "prepwise-92492",
+    "storage_bucket": "prepwise-92492.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:635579991644:android:78f82f2ee5b27af8610899",
+        "android_client_info": {
+          "package_name": "com.example.prepwise"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDIEZsWsc3kUQfmBzXcYu-cvQp2sMVd7eM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
