@@ -109,16 +109,10 @@ class _SignupPageState extends State<SignupPage> {
                         backgroundColor: Color(0xFF6D5BFF),
                       ),
                       onPressed: () {
-                        if (_formKey.currentState!.validate() && selectedDomains.isNotEmpty && selectedJobAreas.isNotEmpty && expertise != null) {
-                          _formKey.currentState!.save();
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Signup Successful!')));
-                        } else {
-                          if (selectedDomains.isEmpty || selectedJobAreas.isEmpty || expertise == null) {
-                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Please select all required options.')));
-                          }
-                        }
+                        // Directly navigate to chatbot page after signup (no validation for now)
+                        Navigator.pushReplacementNamed(context, '/chatbot');
                       },
-                      child: Text('Sign Up', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w300)),
+                      child: Text('Sign Up', style: TextStyle(fontSize: 18)),
                     ),
                   ),
                 ],

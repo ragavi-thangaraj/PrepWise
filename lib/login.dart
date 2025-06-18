@@ -242,18 +242,7 @@ class _LoginPageState extends State<LoginPage> {
               ],
             ),
           ),
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: Image.asset(
-              _isDark 
-                  ? 'assets/images/login_dark.png'
-                  : 'assets/images/login_light.png',
-              width: MediaQuery.of(context).size.width,
-              fit: BoxFit.fitWidth,
-            ),
-          ),
+          // Removed bottom image for a cleaner login page
         ],
       ),
     );
