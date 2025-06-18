@@ -37,7 +37,6 @@ class _SignupPageState extends State<SignupPage> {
     {'label': 'Data Science', 'icon': Icons.bar_chart},
     {'label': 'Blockchain', 'icon': Icons.block},
     {'label': 'UI/UX Design', 'icon': Icons.design_services},
-    {'label': 'Database', 'icon': Icons.storage_rounded},
     {'label': 'Others', 'icon': Icons.add},
   ];
 
@@ -516,11 +515,11 @@ class _SignupPageState extends State<SignupPage> {
                 onSelected: (selected) {
                   setState(() => expertise = selected ? level['label'] : null);
                 },
-                backgroundColor: Colors.transparent,
+                backgroundColor: _isDark ? Colors.black : Colors.transparent,
                 selectedColor: Color(0xFF6D5BFF),
                 shape: StadiumBorder(
                   side: BorderSide(
-                    color: _isDark ? Colors.white.withOpacity(0.5) : Colors.grey[300]!,
+                    color: _isDark ? Color(0xFF6D5BFF) : Colors.grey[300]!,
                   ),
                 ),
               );
@@ -841,8 +840,9 @@ class _SignupPageState extends State<SignupPage> {
       style: ElevatedButton.styleFrom(
         backgroundColor: _isDark ? Color(0xFF6D5BFF) : Color(0xFF6D5BFF),
         foregroundColor: Colors.white,
-        padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+        padding: EdgeInsets.symmetric(vertical: 16),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        minimumSize: Size(150, 48),
       ),
       child: Text('Submit'),
     );
