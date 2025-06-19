@@ -446,7 +446,7 @@ class _SignupPageState extends State<SignupPage> {
                       }
                     });
                   },
-                  backgroundColor: _isDark ? Colors.black : Colors.transparent,
+                  backgroundColor: _isDark ? Colors.black : Colors.white,
                   selectedColor: Color(0xFF6D5BFF),
                   showCheckmark: true,
                   checkmarkColor: Colors.white,
@@ -515,7 +515,7 @@ class _SignupPageState extends State<SignupPage> {
                 onSelected: (selected) {
                   setState(() => expertise = selected ? level['label'] : null);
                 },
-                backgroundColor: _isDark ? Colors.black : Colors.transparent,
+                backgroundColor: _isDark ? Colors.black : Colors.white,
                 selectedColor: Color(0xFF6D5BFF),
                 shape: StadiumBorder(
                   side: BorderSide(
@@ -644,7 +644,7 @@ class _SignupPageState extends State<SignupPage> {
                     }
                   });
                 },
-                backgroundColor: _isDark ? Colors.black : Colors.transparent,
+                backgroundColor: _isDark ? Colors.black : Colors.white,
                 selectedColor: Color(0xFF6D5BFF),
                 showCheckmark: true,
                 checkmarkColor: Colors.white,
@@ -833,7 +833,7 @@ class _SignupPageState extends State<SignupPage> {
           ? () {
               if (_formKey.currentState?.validate() ?? false) {
                 _formKey.currentState?.save();
-                // Handle signup
+                Navigator.pushReplacementNamed(context, '/chatbot_page');// Handle signup
               }
             }
           : null,
