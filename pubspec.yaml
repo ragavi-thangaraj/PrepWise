@@ -33,6 +33,7 @@ dependencies:
   firebase_core: ^2.27.0
   firebase_auth: 4.16.0
   cloud_firestore: ^4.13.0
+  http: ^1.2.1
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -61,11 +62,6 @@ flutter:
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:
-  assets:
-    - assets/images/login_image_light.png
-    - assets/images/login_image_dark.png
-    - assets/images/login_light.png
-    - assets/images/login_dark.png
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 
