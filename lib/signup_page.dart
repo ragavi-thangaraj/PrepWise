@@ -446,7 +446,7 @@ class _SignupPageState extends State<SignupPage> {
                       }
                     });
                   },
-                  backgroundColor: _isDark ? Colors.black : Colors.white,
+                  backgroundColor: _isDark ? Colors.black : Colors.transparent,
                   selectedColor: Color(0xFF6D5BFF),
                   showCheckmark: true,
                   checkmarkColor: Colors.white,
@@ -515,7 +515,7 @@ class _SignupPageState extends State<SignupPage> {
                 onSelected: (selected) {
                   setState(() => expertise = selected ? level['label'] : null);
                 },
-                backgroundColor: _isDark ? Colors.black : Colors.white,
+                backgroundColor: _isDark ? Colors.black : Colors.transparent,
                 selectedColor: Color(0xFF6D5BFF),
                 shape: StadiumBorder(
                   side: BorderSide(
@@ -644,7 +644,7 @@ class _SignupPageState extends State<SignupPage> {
                     }
                   });
                 },
-                backgroundColor: _isDark ? Colors.black : Colors.white,
+                backgroundColor: _isDark ? Colors.black : Colors.transparent,
                 selectedColor: Color(0xFF6D5BFF),
                 showCheckmark: true,
                 checkmarkColor: Colors.white,
@@ -735,8 +735,10 @@ class _SignupPageState extends State<SignupPage> {
     return Scaffold(
       backgroundColor: _isDark ? Color(0xFF181A20) : Colors.white,
       body: SafeArea(
-        child: Column(
-          children: [
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
             // Header with theme toggle
             Padding(
               padding: const EdgeInsets.only(top: 16.0, right: 16.0),
@@ -777,8 +779,8 @@ class _SignupPageState extends State<SignupPage> {
                   _buildScrollablePage(_finalPage()),
                 ],
               ),
-            ),
-          ],
+            ),            ],
+          ),
         ),
       ),
     );
@@ -830,15 +832,18 @@ class _SignupPageState extends State<SignupPage> {
   Widget _submitButton({bool enabled = false}) {
     return ElevatedButton(
       onPressed: enabled
-          ? () {
+          ? () async {
               if (_formKey.currentState?.validate() ?? false) {
                 _formKey.currentState?.save();
-                Navigator.pushReplacementNamed(context, '/chatbot_page');// Handle signup
+                // Navigate to chatbot page and remove the signup page from stack
+                await Navigator.pushReplacementNamed(context, '/chatbot');
               }
             }
           : null,
       style: ElevatedButton.styleFrom(
-        backgroundColor: _isDark ? Color(0xFF6D5BFF) : Color(0xFF6D5BFF),
+        backgroundColor: enabled 
+            ? (_isDark ? Color(0xFF6D5BFF) : Color(0xFF6D5BFF))
+            : Colors.grey,
         foregroundColor: Colors.white,
         padding: EdgeInsets.symmetric(vertical: 16),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
