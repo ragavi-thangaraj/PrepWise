@@ -21,19 +21,8 @@ class _ChatBotPageState extends State<ChatBotPage> {
   @override
   void initState() {
     super.initState();
-    _loadChatHistory();
+    // Do not load chat history into the chat UI on app start
     ChatDatabase.deleteOldMessages(10); // Clean up old messages on start
-  }
-
-  Future<void> _loadChatHistory() async {
-    List<ChatMessage> recentMessages = await ChatDatabase.getMessagesFromLastNDays(10);
-    setState(() {
-      _messages.clear();
-      _messages.addAll(recentMessages.map((msg) => {
-        'role': msg.sender,
-        'text': msg.message,
-      }));
-    });
   }
 
   void _sendMessage() async {
@@ -98,6 +87,38 @@ class _ChatBotPageState extends State<ChatBotPage> {
                           ),
                         ),
                       );
+                    },
+                  ),
+                  ListTile(
+                    leading: Icon(Icons.delete),
+                    title: Text('Delete Chat History'),
+                    onTap: () async {
+                      Navigator.pop(ctx);
+                      final confirm = await showDialog<bool>(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: Text('Delete All Chat History?'),
+                          content: Text('This will permanently delete all chat messages from your device.'),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context, false),
+                              child: Text('Cancel'),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.pop(context, true),
+                              child: Text('Delete', style: TextStyle(color: Colors.red)),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (confirm == true) {
+                        await ChatDatabase.deleteAllMessages();
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('All chat history deleted.')),
+                          );
+                        }
+                      }
                     },
                   ),
                 ],

@@ -77,4 +77,9 @@ class ChatDatabase {
       whereArgs: [cutoff.toIso8601String()],
     );
   }
+
+  static Future<void> deleteAllMessages() async {
+    final db = await database;
+    await db.delete('chat_messages');
+  }
 }
