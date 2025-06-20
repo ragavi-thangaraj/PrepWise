@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 import 'login.dart';
 import 'signup_page.dart';
 import 'onboarding_screen.dart';
 import 'chatbot_page.dart';
 
-
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(PrepwiseApp());
 }
 
@@ -38,10 +43,9 @@ class _PrepwiseAppState extends State<PrepwiseApp> {
         useMaterial3: true,
       ),
       themeMode: _themeMode,
-      initialRoute: '/',
+      initialRoute: '/signup',
       routes: {
         '/login': (context) => const LoginPage(),
-        '/': (context) => ChatBotPage(onToggleTheme: _toggleTheme, themeMode: _themeMode),
         '/signup': (context) => SignupPage(),
         '/chatbot': (context) => ChatBotPage(onToggleTheme: _toggleTheme, themeMode: _themeMode),
       },

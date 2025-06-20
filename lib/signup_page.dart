@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:prepwise/controllers/signup_controller.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class SignupPage extends StatefulWidget {
   @override
@@ -835,6 +836,13 @@ class _SignupPageState extends State<SignupPage> {
           ? () async {
               if (_formKey.currentState?.validate() ?? false) {
                 _formKey.currentState?.save();
+                // Store user info in Firestore
+                if (email != null && name != null) {
+                  await FirebaseFirestore.instance.collection('users').add({
+                    'name': name,
+                    'email': email,
+                  });
+                }
                 // Navigate to chatbot page and remove the signup page from stack
                 await Navigator.pushReplacementNamed(context, '/chatbot');
               }
