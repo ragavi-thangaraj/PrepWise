@@ -5,6 +5,7 @@ import 'login.dart';
 import 'signup_page.dart';
 import 'onboarding_screen.dart';
 import 'chatbot_page.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,6 +31,7 @@ class _PrepwiseAppState extends State<PrepwiseApp> {
 
   @override
   Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
     return MaterialApp(
       title: 'PrepWise',
       theme: ThemeData(
@@ -43,7 +45,7 @@ class _PrepwiseAppState extends State<PrepwiseApp> {
         useMaterial3: true,
       ),
       themeMode: _themeMode,
-      initialRoute: '/signup',
+      initialRoute: user == null ? '/signup' : '/chatbot',
       routes: {
         '/login': (context) => const LoginPage(),
         '/signup': (context) => SignupPage(),

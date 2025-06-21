@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -248,19 +249,25 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  void _handleLogin() {
+  void _handleLogin() async {
     if (_formKey.currentState!.validate()) {
       setState(() {
         isLoading = true;
         errorMessage = null;
       });
-
-      Future.delayed(const Duration(seconds: 2), () {
+      try {
+        await FirebaseAuth.instance.signInWithEmailAndPassword(
+          email: _loginController.text.trim(),
+          password: _passwordController.text.trim(),
+        );
+        setState(() => isLoading = false);
+        Navigator.pushReplacementNamed(context, '/chatbot');
+      } catch (e) {
         setState(() {
           isLoading = false;
           errorMessage = 'Invalid credentials. Please try again.';
         });
-      });
+      }
     }
   }
 }

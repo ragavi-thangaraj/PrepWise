@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:prepwise/controllers/signup_controller.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class SignupPage extends StatefulWidget {
   @override
@@ -282,6 +283,7 @@ class _SignupPageState extends State<SignupPage> {
             });
           },
         ),
+        _loginText(),
         Spacer(),
         // Next button at bottom right
         Padding(
@@ -780,7 +782,8 @@ class _SignupPageState extends State<SignupPage> {
                   _buildScrollablePage(_finalPage()),
                 ],
               ),
-            ),            ],
+            ),
+            ],
           ),
         ),
       ),
@@ -843,7 +846,17 @@ class _SignupPageState extends State<SignupPage> {
                     'email': email,
                   });
                 }
-                // Navigate to chatbot page and remove the signup page from stack
+                // Register user with Firebase Auth
+                if (email != null && password != null) {
+                  try {
+                    await FirebaseAuth.instance.createUserWithEmailAndPassword(
+                      email: email!,
+                      password: password!,
+                    );
+                  } catch (e) {
+                    // Handle error (e.g., show a snackbar)
+                  }
+                }
                 await Navigator.pushReplacementNamed(context, '/chatbot');
               }
             }
@@ -858,6 +871,26 @@ class _SignupPageState extends State<SignupPage> {
         minimumSize: Size(150, 48),
       ),
       child: Text('Submit'),
+    );
+  }
+
+  Widget _loginText() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 16.0),
+      child: Center(
+        child: GestureDetector(
+          onTap: () {
+            Navigator.pushReplacementNamed(context, '/login');
+          },
+          child: Text(
+            'If you already have account login.',
+            style: TextStyle(
+              color: Color(0xFF6D5BFF),
+              decoration: TextDecoration.underline,
+            ),
+          ),
+        ),
+      ),
     );
   }
 
