@@ -68,7 +68,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Spacer(flex: 2),
-              Icon(page.image, size: 100, color: Colors.white),
+              // App logo
+              Image.asset(
+                'assets/logo.jpg',
+                width: 100,
+                height: 100,
+                fit: BoxFit.contain,
+              ),
               SizedBox(height: 30),
               Text(
                 'PrepWise',

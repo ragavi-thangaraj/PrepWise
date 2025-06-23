@@ -110,6 +110,22 @@ class _ProfilePageState extends State<ProfilePage> {
               Text('This is your profile page', style: TextStyle(fontSize: 16, color: isDark ? Colors.white70 : Colors.black54)),
               SizedBox(height: 8),
               Text('Tap the image to change your profile picture.', style: TextStyle(fontSize: 13, color: Colors.grey)),
+              SizedBox(height: 24),
+              ElevatedButton(
+                onPressed: () async {
+                  await FirebaseAuth.instance.signOut();
+                  if (mounted) {
+                    Navigator.pushNamedAndRemoveUntil(context, '/signup', (route) => false);
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.deepPurple,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  padding: EdgeInsets.symmetric(horizontal: 32, vertical: 14),
+                ),
+                child: Text('Logout', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+              ),
             ],
           ),
         ),

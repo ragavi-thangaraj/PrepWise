@@ -5,6 +5,7 @@ import 'login.dart';
 import 'signup_page.dart';
 import 'onboarding_screen.dart';
 import 'chatbot_page.dart';
+import 'home_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 void main() async {
@@ -45,11 +46,12 @@ class _PrepwiseAppState extends State<PrepwiseApp> {
         useMaterial3: true,
       ),
       themeMode: _themeMode,
-      initialRoute: user == null ? '/signup' : '/chatbot',
+      initialRoute: user == null ? '/signup' : '/home',
       routes: {
         '/login': (context) => const LoginPage(),
         '/signup': (context) => SignupPage(),
         '/chatbot': (context) => ChatBotPage(onToggleTheme: _toggleTheme, themeMode: _themeMode),
+        '/home': (context) => HomePage(),
       },
     );
   }
