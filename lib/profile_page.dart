@@ -14,6 +14,19 @@ class _ProfilePageState extends State<ProfilePage> {
   File? _profileImage;
   String? _userName;
   String? _userEmail;
+  String? _userPhone;
+  String? _userExperience;
+  String? _userExpertise;
+  List<String> _userInterests = [];
+  List<String> _userDomains = [];
+  List<String> _userJobAreas = [];
+  bool _isEditing = false;
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _expertiseController = TextEditingController();
+  final TextEditingController _experienceController = TextEditingController();
+  final TextEditingController _domainController = TextEditingController();
+  final TextEditingController _jobAreaController = TextEditingController();
 
   @override
   void initState() {
@@ -31,14 +44,35 @@ class _ProfilePageState extends State<ProfilePage> {
           .limit(1)
           .get();
       if (snapshot.docs.isNotEmpty) {
+        final data = snapshot.docs.first.data();
         setState(() {
-          _userName = snapshot.docs.first['name'] ?? '';
-          _userEmail = snapshot.docs.first['email'] ?? user.email;
+          _userName = data['name'] ?? '';
+          _userEmail = data['email'] ?? user.email;
+          _userPhone = data['phone'] ?? '';
+          _userExperience = data['experience']?.toString() ?? '';
+          _userInterests = List<String>.from(data['interests'] ?? []);
+          _userDomains = List<String>.from(data['domains'] ?? []);
+          _userExpertise = data['expertise'] ?? '';
+          _userJobAreas = List<String>.from(data['jobAreas'] ?? []);
+          _nameController.text = _userName ?? '';
+          _phoneController.text = _userPhone ?? '';
+          _expertiseController.text = _userExpertise ?? '';
+          _experienceController.text = _userExperience ?? '';
         });
       } else {
         setState(() {
           _userName = '';
           _userEmail = user.email;
+          _userPhone = '';
+          _userExperience = '';
+          _userInterests = [];
+          _userDomains = [];
+          _userExpertise = '';
+          _userJobAreas = [];
+          _nameController.text = '';
+          _phoneController.text = '';
+          _expertiseController.text = '';
+          _experienceController.text = '';
         });
       }
     }
@@ -62,6 +96,32 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
+  Future<void> _updateProfile() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .where('email', isEqualTo: user.email)
+          .limit(1)
+          .get();
+      if (snapshot.docs.isNotEmpty) {
+        final docId = snapshot.docs.first.id;
+        await FirebaseFirestore.instance.collection('users').doc(docId).update({
+          'name': _nameController.text,
+          'phone': _phoneController.text,
+          'expertise': _expertiseController.text,
+          'experience': int.tryParse(_experienceController.text) ?? 0,
+          'domains': _userDomains,
+          'jobAreas': _userJobAreas,
+        });
+        setState(() {
+          _isEditing = false;
+        });
+        await _fetchUserDetails();
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -70,65 +130,266 @@ class _ProfilePageState extends State<ProfilePage> {
         title: Text('Profile', style: TextStyle(fontWeight: FontWeight.bold)),
         backgroundColor: isDark ? Colors.black : Colors.deepPurple.shade50,
         elevation: 0,
-      ),
-      body: Center(
-        child: Container(
-          padding: EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: isDark ? Colors.grey[900] : Colors.white,
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              if (!isDark)
-                BoxShadow(
-                  color: Colors.deepPurple.withOpacity(0.08),
-                  blurRadius: 16,
-                  offset: Offset(0, 8),
-                ),
-            ],
+        actions: [
+          IconButton(
+            icon: Icon(_isEditing ? Icons.check : Icons.edit, color: Colors.deepPurple),
+            tooltip: _isEditing ? 'Save' : 'Edit',
+            onPressed: () async {
+              if (_isEditing) {
+                await _updateProfile();
+              } else {
+                setState(() => _isEditing = true);
+              }
+            },
           ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              GestureDetector(
-                onTap: _pickImage,
-                child: CircleAvatar(
-                  radius: 48,
-                  backgroundColor: Colors.deepPurple.shade100,
-                  backgroundImage: _profileImage != null ? FileImage(_profileImage!) : null,
-                  child: _profileImage == null
-                      ? Icon(Icons.person, size: 54, color: Colors.deepPurple)
-                      : null,
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  GestureDetector(
+                    onTap: _pickImage,
+                    child: CircleAvatar(
+                      radius: 48,
+                      backgroundColor: Colors.deepPurple.shade100,
+                      backgroundImage: _profileImage != null ? FileImage(_profileImage!) : null,
+                      child: _profileImage == null
+                          ? Icon(Icons.person, size: 54, color: Colors.deepPurple)
+                          : null,
+                    ),
+                  ),
+                  SizedBox(width: 24),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(_userName ?? 'Full Name', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+                      SizedBox(height: 6),
+                      Text(_userEmail ?? 'Email', style: TextStyle(fontSize: 16, color: Colors.grey[700])),
+                    ],
+                  ),
+                ],
               ),
-              SizedBox(height: 18),
-              Text(_userName ?? 'Your Name', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
-              SizedBox(height: 6),
-              Text(_userEmail ?? 'your.email@example.com', style: TextStyle(fontSize: 15, color: Colors.grey)),
+              SizedBox(height: 32),
+              Text('Profile Information', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+              SizedBox(height: 16),
+              _isEditing
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        TextField(
+                          controller: _nameController,
+                          decoration: InputDecoration(labelText: 'Full Name'),
+                        ),
+                        SizedBox(height: 12),
+                        TextField(
+                          controller: _phoneController,
+                          decoration: InputDecoration(labelText: 'Phone'),
+                        ),
+                        SizedBox(height: 12),
+                        TextField(
+                          controller: _expertiseController,
+                          decoration: InputDecoration(labelText: 'Experience Level'),
+                        ),
+                        SizedBox(height: 12),
+                        TextField(
+                          controller: _experienceController,
+                          decoration: InputDecoration(labelText: 'Experience (Years)'),
+                          keyboardType: TextInputType.number,
+                        ),
+                        SizedBox(height: 24),
+                        // Editable Domains
+                        Text('Domains', style: TextStyle(fontSize: 16, color: Colors.grey[700], fontWeight: FontWeight.w500)),
+                        SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: _userDomains.map((domain) => Chip(
+                            label: Text(domain),
+                            onDeleted: () {
+                              setState(() {
+                                _userDomains.remove(domain);
+                              });
+                            },
+                          )).toList(),
+                        ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: _domainController,
+                                decoration: InputDecoration(hintText: 'Add domain'),
+                              ),
+                            ),
+                            IconButton(
+                              icon: Icon(Icons.add),
+                              onPressed: () {
+                                final value = _domainController.text.trim();
+                                if (value.isNotEmpty && !_userDomains.contains(value)) {
+                                  setState(() {
+                                    _userDomains.add(value);
+                                    _domainController.clear();
+                                  });
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 24),
+                        // Editable Job Areas
+                        Text('Job Areas', style: TextStyle(fontSize: 16, color: Colors.grey[700], fontWeight: FontWeight.w500)),
+                        SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: _userJobAreas.map((job) => Chip(
+                            label: Text(job),
+                            onDeleted: () {
+                              setState(() {
+                                _userJobAreas.remove(job);
+                              });
+                            },
+                          )).toList(),
+                        ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: _jobAreaController,
+                                decoration: InputDecoration(hintText: 'Add job area'),
+                              ),
+                            ),
+                            IconButton(
+                              icon: Icon(Icons.add),
+                              onPressed: () {
+                                final value = _jobAreaController.text.trim();
+                                if (value.isNotEmpty && !_userJobAreas.contains(value)) {
+                                  setState(() {
+                                    _userJobAreas.add(value);
+                                    _jobAreaController.clear();
+                                  });
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 24),
+                      ],
+                    )
+                  : Column(
+                      children: [
+                        _buildInfoField('Phone', _userPhone),
+                        SizedBox(height: 12),
+                        _buildInfoField('Experience Level', _userExpertise),
+                        SizedBox(height: 12),
+                        _buildListField('Domains', _userDomains),
+                        SizedBox(height: 12),
+                        _buildListField('Job Areas', _userJobAreas),
+                        SizedBox(height: 12),
+                        _buildInfoField('Experience (Years)', _userExperience),
+                        SizedBox(height: 24),
+                      ],
+                    ),
+              Text('Interests', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+              SizedBox(height: 12),
+              Wrap(
+                spacing: 12,
+                runSpacing: 8,
+                children: _userInterests.isNotEmpty
+                    ? _userInterests.map((interest) => Chip(
+                          label: Text(interest),
+                          backgroundColor: Colors.deepPurple.shade50,
+                          labelStyle: TextStyle(color: Colors.deepPurple),
+                        )).toList()
+                    : [Text('No interests added', style: TextStyle(color: Colors.grey))],
+              ),
               SizedBox(height: 24),
+              SizedBox(height: 32),
               Divider(height: 1, thickness: 1, color: Colors.deepPurple.shade50),
-              SizedBox(height: 24),
-              Text('This is your profile page', style: TextStyle(fontSize: 16, color: isDark ? Colors.white70 : Colors.black54)),
-              SizedBox(height: 8),
-              Text('Tap the image to change your profile picture.', style: TextStyle(fontSize: 13, color: Colors.grey)),
-              SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: () async {
-                  await FirebaseAuth.instance.signOut();
-                  if (mounted) {
-                    Navigator.pushNamedAndRemoveUntil(context, '/signup', (route) => false);
-                  }
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.deepPurple,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  padding: EdgeInsets.symmetric(horizontal: 32, vertical: 14),
+              SizedBox(height: 16),
+              Text('Settings', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+              SizedBox(height: 16),
+              Center(
+                child: ElevatedButton(
+                  onPressed: () async {
+                    await FirebaseAuth.instance.signOut();
+                    if (mounted) {
+                      Navigator.pushNamedAndRemoveUntil(context, '/signup', (route) => false);
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.deepPurple,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    padding: EdgeInsets.symmetric(horizontal: 32, vertical: 14),
+                  ),
+                  child: Text('Logout', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
                 ),
-                child: Text('Logout', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildInfoField(String label, String? value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: TextStyle(fontSize: 16, color: Colors.grey[700])),
+        SizedBox(height: 4),
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.deepPurple.shade100, width: 1.5),
+            borderRadius: BorderRadius.circular(10),
+            color: Colors.deepPurple.shade50.withOpacity(0.2),
+          ),
+          child: Text(value?.isNotEmpty == true ? value! : '-', style: TextStyle(fontSize: 16)),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildListField(String label, List<String> values) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 120,
+                child: Text(label, style: TextStyle(fontSize: 16, color: Colors.grey[700], fontWeight: FontWeight.w500)),
+              ),
+              Expanded(
+                child: values.isNotEmpty
+                    ? Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: values.map((v) => Chip(
+                          label: Text(v),
+                          backgroundColor: Colors.deepPurple.shade50,
+                          labelStyle: TextStyle(color: Colors.deepPurple),
+                        )).toList(),
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.only(top: 4.0),
+                        child: Text('-', style: TextStyle(fontSize: 16)),
+                      ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

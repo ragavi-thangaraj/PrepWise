@@ -839,12 +839,24 @@ class _SignupPageState extends State<SignupPage> {
           ? () async {
               if (_formKey.currentState?.validate() ?? false) {
                 _formKey.currentState?.save();
-                // Store user info in Firestore
-                if (email != null && name != null) {
-                  await FirebaseFirestore.instance.collection('users').add({
-                    'name': name,
-                    'email': email,
-                  });
+                // Store all user info in Firestore
+                if (email != null && name != null && phone != null && password != null &&
+                    selectedDomains.isNotEmpty && expertise != null &&
+                    selectedJobAreas.isNotEmpty && experience != null) {
+                  try {
+                    await FirebaseFirestore.instance.collection('users').add({
+                      'name': name,
+                      'email': email,
+                      'phone': phone,
+                      'password': password, // Consider hashing in production
+                      'domains': selectedDomains,
+                      'expertise': expertise,
+                      'jobAreas': selectedJobAreas,
+                      'experience': int.tryParse(experience!) ?? 0,
+                    });
+                  } catch (e) {
+                    // Handle error (e.g., show a snackbar)
+                  }
                 }
                 // Register user with Firebase Auth
                 if (email != null && password != null) {
@@ -857,7 +869,7 @@ class _SignupPageState extends State<SignupPage> {
                     // Handle error (e.g., show a snackbar)
                   }
                 }
-                await Navigator.pushReplacementNamed(context, '/chatbot');
+                await Navigator.pushReplacementNamed(context, '/home');
               }
             }
           : null,
@@ -877,6 +889,7 @@ class _SignupPageState extends State<SignupPage> {
   Widget _loginText() {
     return Padding(
       padding: const EdgeInsets.only(top: 16.0),
+
       child: Center(
         child: GestureDetector(
           onTap: () {
