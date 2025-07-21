@@ -4,6 +4,10 @@ import 'profile_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:math' as math;
 import 'package:flutter/animation.dart';
+import 'code_gear_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:prepwise/theme_controller.dart';
+import 'mock_interview_options_page.dart'; // Import the new page
 
 class HomePage extends StatefulWidget {
   const HomePage({Key? key}) : super(key: key);
@@ -13,7 +17,6 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  bool _isDark = false;
   int _selectedIndex = 0;
   final String _prepwiseLogo = 'assets/logo.png'; // Make sure this asset exists
 
@@ -25,7 +28,7 @@ class _HomePageState extends State<HomePage> {
     final isSmall = screenWidth < 400;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: _isDark ? Colors.black : Colors.white,
+        backgroundColor: Theme.of(context).brightness == Brightness.dark ? Colors.black : Colors.white,
         elevation: 0,
         leading: Padding(
           padding: const EdgeInsets.all(8.0),
@@ -41,7 +44,7 @@ class _HomePageState extends State<HomePage> {
                   children: [
                     Text('🔥', style: TextStyle(fontSize: 24)),
                     SizedBox(width: 2),
-                    Text('5', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: _isDark ? Colors.white : Colors.deepPurple)),
+                    Text('5', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.deepPurple)),
                   ],
                 ),
               ),
@@ -56,21 +59,119 @@ class _HomePageState extends State<HomePage> {
                 },
               ),
               IconButton(
-                icon: Icon(_isDark ? Icons.light_mode : Icons.dark_mode, color: Colors.deepPurple, size: 28),
-                tooltip: _isDark ? 'Light Mode' : 'Dark Mode',
+                icon: Icon(Icons.settings, color: Colors.deepPurple, size: 28),
+                tooltip: 'Settings',
                 onPressed: () {
-                  setState(() => _isDark = !_isDark);
+                  showModalBottomSheet(
+                    context: context,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                    ),
+                    builder: (context) {
+                      return Padding(
+                        padding: const EdgeInsets.all(24.0),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Settings', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                            SizedBox(height: 16),
+                            ListTile(
+                              leading: Icon(Icons.color_lens, color: Colors.deepPurple),
+                              title: Text('Theme'),
+                              onTap: () {
+                                Navigator.pop(context);
+                                showModalBottomSheet(
+                                  context: context,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                                  ),
+                                  builder: (context) {
+                                    return Padding(
+                                      padding: const EdgeInsets.all(24.0),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text('Theme Mode', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                                          SizedBox(height: 16),
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              Column(
+                                                children: [
+                                                  IconButton(
+                                                    icon: Icon(Icons.light_mode, color: Colors.amber),
+                                                    tooltip: 'Light Mode',
+                                                    onPressed: () {
+                                                      themeModeNotifier.value = ThemeMode.light;
+                                                      Navigator.pop(context);
+                                                    },
+                                                  ),
+                                                  Text('Light', style: TextStyle(fontSize: 12)),
+                                                ],
+                                              ),
+                                              SizedBox(width: 24),
+                                              Column(
+                                                children: [
+                                                  IconButton(
+                                                    icon: Icon(Icons.dark_mode, color: Colors.deepPurple),
+                                                    tooltip: 'Dark Mode',
+                                                    onPressed: () {
+                                                      themeModeNotifier.value = ThemeMode.dark;
+                                                      Navigator.pop(context);
+                                                    },
+                                                  ),
+                                                  Text('Dark', style: TextStyle(fontSize: 12)),
+                                                ],
+                                              ),
+                                              SizedBox(width: 24),
+                                              Column(
+                                                children: [
+                                                  IconButton(
+                                                    icon: Icon(Icons.brightness_auto, color: Colors.blueGrey),
+                                                    tooltip: 'Default (Dark)',
+                                                    onPressed: () {
+                                                      themeModeNotifier.value = ThemeMode.dark;
+                                                      Navigator.pop(context);
+                                                    },
+                                                  ),
+                                                  Text('Default', style: TextStyle(fontSize: 12)),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+                            ),
+                            ListTile(
+                              leading: Icon(Icons.security, color: Colors.deepPurple),
+                              title: Text('Security'),
+                              onTap: () {
+                                // Add security settings logic here
+                                Navigator.pop(context);
+                              },
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  );
                 },
               ),
             ],
           ),
         ],
       ),
-      backgroundColor: _isDark ? Color(0xFF181A20) : Colors.white,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark ? Color(0xFF181A20) : Colors.white,
       bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: _isDark ? Color(0xFF23243A) : Colors.white,
+        backgroundColor: Theme.of(context).brightness == Brightness.dark ? Color(0xFF23243A) : Colors.white,
         selectedItemColor: Colors.deepPurple,
-        unselectedItemColor: _isDark ? Colors.white54 : Colors.black54,
+        unselectedItemColor: Theme.of(context).brightness == Brightness.dark ? Colors.white54 : Colors.black54,
         currentIndex: _selectedIndex,
         onTap: (index) {
           setState(() => _selectedIndex = index);
@@ -117,7 +218,7 @@ class _HomePageState extends State<HomePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Ready to attend the mock interview?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: isSmall ? 15 : 18, color: _isDark ? Colors.white : Colors.black)),
+                          Text('Ready to attend the mock interview?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: isSmall ? 15 : 18, color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black)),
                           SizedBox(height: 8),
                         ],
                       ),
@@ -129,7 +230,12 @@ class _HomePageState extends State<HomePage> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         padding: EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                       ),
-                      onPressed: () {},
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => MockInterviewOptionsPage()),
+                        );
+                      },
                       child: Text('Go', style: TextStyle(fontWeight: FontWeight.bold)),
                     ),
                   ],
@@ -147,9 +253,9 @@ class _HomePageState extends State<HomePage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Text('Interview Progress', style: TextStyle(fontWeight: FontWeight.bold, fontSize: isSmall ? 15 : 18, color: _isDark ? Colors.white : Colors.black)),
+                      Text('Interview Progress', style: TextStyle(fontWeight: FontWeight.bold, fontSize: isSmall ? 15 : 18, color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black)),
                       SizedBox(height: 10),
-                      _GaugeWidget(isDark: _isDark),
+                      _GaugeWidget(),
                     ],
                   ),
                 ),
@@ -160,7 +266,7 @@ class _HomePageState extends State<HomePage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Quick Access', style: TextStyle(fontWeight: FontWeight.bold, fontSize: isSmall ? 15 : 17, color: _isDark ? Colors.white : Colors.black)),
+                      Text('Quick Access', style: TextStyle(fontWeight: FontWeight.bold, fontSize: isSmall ? 15 : 17, color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black)),
                       SizedBox(height: 10),
                       Row(
                         children: [
@@ -175,10 +281,10 @@ class _HomePageState extends State<HomePage> {
                               child: Container(
                                 height: isSmall ? 60 : 70,
                                 decoration: BoxDecoration(
-                                  color: _isDark ? Color(0xFF23243A) : Colors.deepPurple.shade100,
+                                  color: Theme.of(context).brightness == Brightness.dark ? Color(0xFF23243A) : Colors.deepPurple.shade100,
                                   borderRadius: BorderRadius.circular(12),
                                   boxShadow: [
-                                    if (!_isDark)
+                                    if (Theme.of(context).brightness != Brightness.dark)
                                       BoxShadow(
                                         color: Colors.deepPurple.shade50,
                                         blurRadius: 6,
@@ -199,19 +305,38 @@ class _HomePageState extends State<HomePage> {
                           ),
                           SizedBox(width: 12),
                           Expanded(
-                            child: Container(
-                              height: isSmall ? 60 : 70,
-                              decoration: BoxDecoration(
-                                color: _isDark ? Color(0xFF23243A) : Color(0xFFFFE0F0), // Light pink in light, dark grey in dark
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.settings, color: Colors.pinkAccent, size: isSmall ? 22 : 28),
-                                  SizedBox(height: 4),
-                                  Text('Code Gear', style: TextStyle(fontSize: isSmall ? 11 : 13, fontWeight: FontWeight.w500, color: Colors.pinkAccent)),
-                                ],
+                            child: GestureDetector(
+                              onTap: () async {
+                                final prefs = await SharedPreferences.getInstance();
+                                final username = prefs.getString('leetcode_username');
+                                if (username == null) {
+                                  // Show the CodeGearPage, which will prompt for username
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(builder: (context) => CodeGearPage()),
+                                  );
+                                } else {
+                                  // Go directly to CodeGearPage
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(builder: (context) => CodeGearPage()),
+                                  );
+                                }
+                              },
+                              child: Container(
+                                height: isSmall ? 60 : 70,
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context).brightness == Brightness.dark ? Color(0xFF23243A) : Color(0xFFFFE0F0), // Light pink in light, dark grey in dark
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.settings, color: Colors.pinkAccent, size: isSmall ? 22 : 28),
+                                    SizedBox(height: 4),
+                                    Text('Code Gear', style: TextStyle(fontSize: isSmall ? 11 : 13, fontWeight: FontWeight.w500, color: Colors.pinkAccent)),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -221,21 +346,47 @@ class _HomePageState extends State<HomePage> {
                       Row(
                         children: [
                           Expanded(
-                            child: Container(
-                              height: isSmall ? 60 : 70,
-                              decoration: BoxDecoration(
-                                color: _isDark ? Color(0xFF23243A) : Colors.grey.shade200,
-                                borderRadius: BorderRadius.circular(12),
+                            child: GestureDetector(
+                              onTap: () {
+                                // TODO: Resume action
+                              },
+                              child: Container(
+                                height: isSmall ? 60 : 70,
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context).brightness == Brightness.dark ? Color(0xFF2D3A3C) : Color(0xFFE3F2FD), // mild blue for resume
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.description_outlined, color: Colors.blue[800], size: isSmall ? 26 : 32),
+                                    SizedBox(height: 4),
+                                    Text('Resume', style: TextStyle(fontSize: isSmall ? 13 : 15, fontWeight: FontWeight.bold, color: Colors.blue[800], letterSpacing: 0.5)),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
                           SizedBox(width: 12),
                           Expanded(
-                            child: Container(
-                              height: isSmall ? 60 : 70,
-                              decoration: BoxDecoration(
-                                color: _isDark ? Color(0xFF23243A) : Colors.grey.shade200,
-                                borderRadius: BorderRadius.circular(12),
+                            child: GestureDetector(
+                              onTap: () {
+                                // TODO: Analysis action
+                              },
+                              child: Container(
+                                height: isSmall ? 60 : 70,
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context).brightness == Brightness.dark ? Color(0xFF3C2D1B) : Color(0xFFFFF8E1), // mild yellow for analysis
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.analytics_outlined, color: Color(0xFFB78F3A), size: isSmall ? 26 : 32),
+                                    SizedBox(height: 4),
+                                    Text('Analysis', style: TextStyle(fontSize: isSmall ? 13 : 15, fontWeight: FontWeight.bold, color: Color(0xFFB78F3A), letterSpacing: 0.5)),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -248,51 +399,51 @@ class _HomePageState extends State<HomePage> {
             ),
             SizedBox(height: 22),
             // Reminders / Alerts
-            Text('Reminders / Alerts', style: TextStyle(fontWeight: FontWeight.bold, fontSize: isSmall ? 15 : 17, color: _isDark ? Colors.white : Colors.black)),
+            Text('Reminders / Alerts', style: TextStyle(fontWeight: FontWeight.bold, fontSize: isSmall ? 15 : 17, color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black)),
             SizedBox(height: 10),
             _NotificationCard(
               icon: Icons.alarm,
               title: 'Upcoming Interview',
               subtitle: 'Tomorrow at 10:00 AM',
-              color: _isDark ? Color(0xFF2D1B3C) : Colors.deepPurple.shade100, // much darker in dark mode
+              color: Theme.of(context).brightness == Brightness.dark ? Color(0xFF2D1B3C) : Colors.deepPurple.shade100, // much darker in dark mode
               iconColor: Colors.deepPurple,
-              textColor: _isDark ? Colors.white : Colors.black,
+              textColor: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black,
             ),
             SizedBox(height: 8),
             _NotificationCard(
               icon: Icons.check_circle_outline,
               title: 'Practice Session',
               subtitle: 'Completed 2 days ago',
-              color: _isDark ? Color(0xFF1B3C2D) : Colors.green.shade100, // much darker in dark mode
+              color: Theme.of(context).brightness == Brightness.dark ? Color(0xFF1B3C2D) : Colors.green.shade100, // much darker in dark mode
               iconColor: Colors.green,
-              textColor: _isDark ? Colors.white : Colors.black,
+              textColor: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black,
             ),
             SizedBox(height: 8),
             _NotificationCard(
               icon: Icons.assignment,
               title: 'Resume Review',
               subtitle: 'Pending - Upload your latest resume',
-              color: _isDark ? Color(0xFF3C1B2D) : Colors.pink.shade100,
+              color: Theme.of(context).brightness == Brightness.dark ? Color(0xFF3C1B2D) : Colors.pink.shade100,
               iconColor: Colors.pink,
-              textColor: _isDark ? Colors.white : Colors.black,
+              textColor: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black,
             ),
             SizedBox(height: 8),
             _NotificationCard(
               icon: Icons.school,
               title: 'Skill Assessment',
               subtitle: 'Take the new skill quiz',
-              color: _isDark ? Color(0xFF1B2D3C) : Colors.blue.shade100,
+              color: Theme.of(context).brightness == Brightness.dark ? Color(0xFF1B2D3C) : Colors.blue.shade100,
               iconColor: Colors.blue,
-              textColor: _isDark ? Colors.white : Colors.black,
+              textColor: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black,
             ),
             SizedBox(height: 8),
             _NotificationCard(
               icon: Icons.notifications_active,
               title: 'Profile Incomplete',
               subtitle: 'Add more details to your profile',
-              color: _isDark ? Color(0xFF3C2D1B) : Colors.orange.shade100,
+              color: Theme.of(context).brightness == Brightness.dark ? Color(0xFF3C2D1B) : Colors.orange.shade100,
               iconColor: Colors.orange,
-              textColor: _isDark ? Colors.white : Colors.black,
+              textColor: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black,
             ),
             SizedBox(height: 16),
           ],
@@ -303,9 +454,6 @@ class _HomePageState extends State<HomePage> {
 }
 
 class _GaugeWidget extends StatelessWidget {
-  final bool isDark;
-  const _GaugeWidget({required this.isDark});
-
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -314,7 +462,7 @@ class _GaugeWidget extends StatelessWidget {
       child: CustomPaint(
         painter: _GradientArcPainter(
           progress: 0.7,
-          isDark: isDark,
+          isDark: Theme.of(context).brightness == Brightness.dark,
         ),
         child: Center(
           child: Text(
@@ -322,7 +470,7 @@ class _GaugeWidget extends StatelessWidget {
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : Colors.deepPurple,
+              color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.deepPurple,
             ),
           ),
         ),

@@ -13,7 +13,6 @@ class _SignupPageState extends State<SignupPage> {
   late final SignupController _signUpController;
 
   final _formKey = GlobalKey<FormState>();
-  bool _isDark = false;
 
   // Form fields
   String? name, email, phone, password, confirmPassword, experience;
@@ -237,14 +236,14 @@ class _SignupPageState extends State<SignupPage> {
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.w500,
-            color: _isDark ? Colors.white : Colors.black,
+            color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black,
           ),
         ),
         SizedBox(height: 24),
         // Form fields
         TextFormField(
           controller: _nameController,
-          style: TextStyle(color: _isDark ? Colors.white : Colors.black),
+          style: TextStyle(color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black),
           decoration: _inputDecoration('Full Name', Icons.person).copyWith(
             errorText: nameError,
           ),
@@ -258,7 +257,7 @@ class _SignupPageState extends State<SignupPage> {
         SizedBox(height: 16),
         TextFormField(
           controller: _emailController,
-          style: TextStyle(color: _isDark ? Colors.white : Colors.black),
+          style: TextStyle(color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black),
           decoration: _inputDecoration('Email', Icons.email).copyWith(
             errorText: emailError,
           ),
@@ -272,7 +271,7 @@ class _SignupPageState extends State<SignupPage> {
         SizedBox(height: 16),
         TextFormField(
           controller: _phoneController,
-          style: TextStyle(color: _isDark ? Colors.white : Colors.black),
+          style: TextStyle(color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black),
           decoration: _inputDecoration('Phone', Icons.phone).copyWith(
             errorText: phoneError,
           ),
@@ -318,16 +317,16 @@ class _SignupPageState extends State<SignupPage> {
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.w500,
-            color: _isDark ? Colors.white : Colors.black,
+            color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black,
           ),
         ),
         SizedBox(height: 24),
         TextFormField(
           controller: _passwordController,
-          style: TextStyle(color: _isDark ? Colors.white : Colors.black),
+          style: TextStyle(color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black),
           decoration: InputDecoration(
             labelText: 'Password',
-            labelStyle: TextStyle(color: _isDark ? Colors.grey[400] : Colors.grey[600]),
+            labelStyle: TextStyle(color: Theme.of(context).brightness == Brightness.dark ? Colors.grey[400] : Colors.grey[600]),
             prefixIcon: Icon(Icons.lock, color: Color(0xFF6D5BFF)),
             suffixIcon: IconButton(
               icon: Icon(
@@ -338,7 +337,7 @@ class _SignupPageState extends State<SignupPage> {
             ),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
             filled: true,
-            fillColor: _isDark ? Color(0xFF23243A) : Colors.white,
+            fillColor: Theme.of(context).brightness == Brightness.dark ? Color(0xFF23243A) : Colors.white,
           ),
           obscureText: !_isPasswordVisible,
           onChanged: (v) => setState(() {
@@ -349,10 +348,10 @@ class _SignupPageState extends State<SignupPage> {
         SizedBox(height: 16),
         TextFormField(
           controller: _confirmPasswordController,
-          style: TextStyle(color: _isDark ? Colors.white : Colors.black),
+          style: TextStyle(color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black),
           decoration: InputDecoration(
             labelText: 'Confirm Password',
-            labelStyle: TextStyle(color: _isDark ? Colors.grey[400] : Colors.grey[600]),
+            labelStyle: TextStyle(color: Theme.of(context).brightness == Brightness.dark ? Colors.grey[400] : Colors.grey[600]),
             prefixIcon: Icon(Icons.lock_outline, color: Color(0xFF6D5BFF)),
             suffixIcon: IconButton(
               icon: Icon(
@@ -363,7 +362,7 @@ class _SignupPageState extends State<SignupPage> {
             ),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
             filled: true,
-            fillColor: _isDark ? Color(0xFF23243A) : Colors.white,
+            fillColor: Theme.of(context).brightness == Brightness.dark ? Color(0xFF23243A) : Colors.white,
           ),
           obscureText: !_isConfirmPasswordVisible,
           onChanged: (v) => setState(() {
@@ -413,7 +412,7 @@ class _SignupPageState extends State<SignupPage> {
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w500,
-              color: _isDark ? Colors.white : Colors.black,
+              color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black,
             ),
           ),
           SizedBox(height: 24),
@@ -427,7 +426,7 @@ class _SignupPageState extends State<SignupPage> {
                   label: Text(
                     domain['label'],
                     style: TextStyle(
-                      color: _isDark 
+                      color: Theme.of(context).brightness == Brightness.dark 
                           ? Colors.white 
                           : (isSelected ? Colors.white : Color(0xFF6D5BFF)),
                     ),
@@ -449,13 +448,13 @@ class _SignupPageState extends State<SignupPage> {
                       }
                     });
                   },
-                  backgroundColor: _isDark ? Colors.black : Colors.transparent,
+                  backgroundColor: Theme.of(context).brightness == Brightness.dark ? Colors.black : Colors.transparent,
                   selectedColor: Color(0xFF6D5BFF),
                   showCheckmark: true,
                   checkmarkColor: Colors.white,
                   shape: StadiumBorder(
                     side: BorderSide(
-                      color: _isDark ? Color(0xFF6D5BFF) : Colors.grey[300]!,
+                      color: Theme.of(context).brightness == Brightness.dark ? Color(0xFF6D5BFF) : Colors.grey[300]!,
                       width: 1.5,
                     ),
                   ),
@@ -467,19 +466,19 @@ class _SignupPageState extends State<SignupPage> {
                   margin: EdgeInsets.only(top: 8),
                   child: TextFormField(
                     controller: _otherDomainController,
-                    style: TextStyle(color: _isDark ? Colors.white : Colors.black),
+                    style: TextStyle(color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black),
                     decoration: InputDecoration(
                       hintText: 'Enter other domain',
-                      hintStyle: TextStyle(color: _isDark ? Colors.grey[400] : Colors.grey[600]),
+                      hintStyle: TextStyle(color: Theme.of(context).brightness == Brightness.dark ? Colors.grey[400] : Colors.grey[600]),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
                         borderSide: BorderSide(
-                          color: _isDark ? Colors.white.withOpacity(0.5) : Colors.grey[300]!,
+                          color: Theme.of(context).brightness == Brightness.dark ? Colors.white.withOpacity(0.5) : Colors.grey[300]!,
                         ),
                       ),
                       filled: true,
-                      fillColor: _isDark ? Colors.black : Colors.white,
+                      fillColor: Theme.of(context).brightness == Brightness.dark ? Colors.black : Colors.white,
                     ),
                     onChanged: (value) {
                       if (value.isNotEmpty) {
@@ -497,7 +496,7 @@ class _SignupPageState extends State<SignupPage> {
             'Level of Expertise',
             style: TextStyle(
               fontSize: 16,
-              color: _isDark ? Colors.white : Colors.black,
+              color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black,
             ),
           ),
           SizedBox(height: 12),
@@ -511,18 +510,18 @@ class _SignupPageState extends State<SignupPage> {
                   style: TextStyle(
                     color: isSelected
                         ? Colors.white
-                        : (_isDark ? Colors.white : Color(0xFF6D5BFF)),
+                        : (Theme.of(context).brightness == Brightness.dark ? Colors.white : Color(0xFF6D5BFF)),
                   ),
                 ),
                 selected: isSelected,
                 onSelected: (selected) {
                   setState(() => expertise = selected ? level['label'] : null);
                 },
-                backgroundColor: _isDark ? Colors.black : Colors.transparent,
+                backgroundColor: Theme.of(context).brightness == Brightness.dark ? Colors.black : Colors.transparent,
                 selectedColor: Color(0xFF6D5BFF),
                 shape: StadiumBorder(
                   side: BorderSide(
-                    color: _isDark ? Color(0xFF6D5BFF) : Colors.grey[300]!,
+                    color: Theme.of(context).brightness == Brightness.dark ? Color(0xFF6D5BFF) : Colors.grey[300]!,
                   ),
                 ),
               );
@@ -565,7 +564,7 @@ class _SignupPageState extends State<SignupPage> {
                           }
                         : null,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: _isDark ? Color(0xFF6D5BFF) : Color(0xFF6D5BFF),
+                      backgroundColor: Theme.of(context).brightness == Brightness.dark ? Color(0xFF6D5BFF) : Color(0xFF6D5BFF),
                       foregroundColor: Colors.white,
                       padding: EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
@@ -603,7 +602,7 @@ class _SignupPageState extends State<SignupPage> {
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w500,
-              color: _isDark ? Colors.white : Colors.black,
+              color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black,
             ),
           ),
           SizedBox(height: 24),
@@ -611,7 +610,7 @@ class _SignupPageState extends State<SignupPage> {
             'Select Job Areas',
             style: TextStyle(
               fontSize: 16,
-              color: _isDark ? Colors.white : Colors.black,
+              color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black,
             ),
           ),
           SizedBox(height: 12),
@@ -626,7 +625,7 @@ class _SignupPageState extends State<SignupPage> {
                   style: TextStyle(
                     color: isSelected 
                         ? Colors.white 
-                        : (_isDark ? Color(0xFF6D5BFF) : Color(0xFF6D5BFF)),
+                        : (Theme.of(context).brightness == Brightness.dark ? Color(0xFF6D5BFF) : Color(0xFF6D5BFF)),
                   ),
                 ),
                 selected: isSelected,
@@ -647,13 +646,13 @@ class _SignupPageState extends State<SignupPage> {
                     }
                   });
                 },
-                backgroundColor: _isDark ? Colors.black : Colors.transparent,
+                backgroundColor: Theme.of(context).brightness == Brightness.dark ? Colors.black : Colors.transparent,
                 selectedColor: Color(0xFF6D5BFF),
                 showCheckmark: true,
                 checkmarkColor: Colors.white,
                 shape: StadiumBorder(
                   side: BorderSide(
-                    color: _isDark ? Colors.white.withOpacity(0.5) : Colors.grey[300]!,
+                    color: Theme.of(context).brightness == Brightness.dark ? Colors.white.withOpacity(0.5) : Colors.grey[300]!,
                   ),
                 ),
               );
@@ -664,13 +663,13 @@ class _SignupPageState extends State<SignupPage> {
               width: 200,
               child: TextFormField(
                 controller: _otherJobAreaController,
-                style: TextStyle(color: _isDark ? Colors.white : Colors.black),
+                style: TextStyle(color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black),
                 decoration: InputDecoration(
                   hintText: 'Enter job area',
-                  hintStyle: TextStyle(color: _isDark ? Colors.grey[400] : Colors.grey[600]),
+                  hintStyle: TextStyle(color: Theme.of(context).brightness == Brightness.dark ? Colors.grey[400] : Colors.grey[600]),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
                   filled: true,
-                  fillColor: _isDark ? Color(0xFF23243A) : Colors.white,
+                  fillColor: Theme.of(context).brightness == Brightness.dark ? Color(0xFF23243A) : Colors.white,
                 ),
                 onChanged: (value) {
                   setState(() {
@@ -686,13 +685,13 @@ class _SignupPageState extends State<SignupPage> {
             'Experience',
             style: TextStyle(
               fontSize: 16,
-              color: _isDark ? Colors.white : Colors.black,
+              color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black,
             ),
           ),
           SizedBox(height: 12),
           TextFormField(
             controller: _experienceController,
-            style: TextStyle(color: _isDark ? Colors.white : Colors.black),
+            style: TextStyle(color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black),
             decoration: _inputDecoration('Years of Experience', Icons.work).copyWith(
               errorText: experienceError,
             ),
@@ -736,7 +735,7 @@ class _SignupPageState extends State<SignupPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _isDark ? Color(0xFF181A20) : Colors.white,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark ? Color(0xFF181A20) : Colors.white,
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -749,10 +748,16 @@ class _SignupPageState extends State<SignupPage> {
                 alignment: Alignment.topRight,
                 child: IconButton(
                   icon: Icon(
-                    _isDark ? Icons.light_mode : Icons.dark_mode,
+                    Theme.of(context).brightness == Brightness.dark ? Icons.light_mode : Icons.dark_mode,
                     color: Color(0xFF6D5BFF),
                   ),
-                  onPressed: () => setState(() => _isDark = !_isDark),
+                  onPressed: () => setState(() {
+                    // Toggle theme
+                    final brightness = Theme.of(context).brightness;
+                    final newBrightness = brightness == Brightness.dark ? Brightness.light : Brightness.dark;
+                    // Apply new theme
+                    Theme.of(context).copyWith(brightness: newBrightness);
+                  }),
                 ),
               ),
             ),
@@ -764,7 +769,7 @@ class _SignupPageState extends State<SignupPage> {
                   style: TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.w300,
-                    color: _isDark ? Colors.white : Colors.black,
+                    color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black,
                   ),
                 ),
               ),
@@ -793,11 +798,11 @@ class _SignupPageState extends State<SignupPage> {
   InputDecoration _inputDecoration(String label, IconData icon) {
     return InputDecoration(
       labelText: label,
-      labelStyle: TextStyle(color: _isDark ? Colors.grey[400] : Colors.grey[600]),
+      labelStyle: TextStyle(color: Theme.of(context).brightness == Brightness.dark ? Colors.grey[400] : Colors.grey[600]),
       prefixIcon: Icon(icon, color: Color(0xFF6D5BFF)),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
       filled: true,
-      fillColor: _isDark ? Color(0xFF23243A) : Colors.white,
+      fillColor: Theme.of(context).brightness == Brightness.dark ? Color(0xFF23243A) : Colors.white,
     );
   }
 
@@ -806,7 +811,7 @@ class _SignupPageState extends State<SignupPage> {
       onPressed: enabled ? (onPressed ?? _signUpController.nextPage) : null,
       style: ElevatedButton.styleFrom(
         backgroundColor: enabled
-            ? (_isDark ? Color(0xFF6D5BFF) : Color(0xFF6D5BFF))
+            ? (Theme.of(context).brightness == Brightness.dark ? Color(0xFF6D5BFF) : Color(0xFF6D5BFF))
             : Colors.grey,
         foregroundColor: Colors.white,
         padding: EdgeInsets.symmetric(vertical: 16),
@@ -821,10 +826,10 @@ class _SignupPageState extends State<SignupPage> {
     return OutlinedButton(
       onPressed: _signUpController.previousPage,
       style: OutlinedButton.styleFrom(
-        foregroundColor: _isDark ? Colors.white : Color(0xFF6D5BFF),
+        foregroundColor: Theme.of(context).brightness == Brightness.dark ? Colors.white : Color(0xFF6D5BFF),
         padding: EdgeInsets.symmetric(vertical: 16),
         side: BorderSide(
-          color: _isDark ? Colors.white : Color(0xFF6D5BFF),
+          color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Color(0xFF6D5BFF),
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         minimumSize: Size(150, 48),
@@ -875,7 +880,7 @@ class _SignupPageState extends State<SignupPage> {
           : null,
       style: ElevatedButton.styleFrom(
         backgroundColor: enabled 
-            ? (_isDark ? Color(0xFF6D5BFF) : Color(0xFF6D5BFF))
+            ? (Theme.of(context).brightness == Brightness.dark ? Color(0xFF6D5BFF) : Color(0xFF6D5BFF))
             : Colors.grey,
         foregroundColor: Colors.white,
         padding: EdgeInsets.symmetric(vertical: 16),

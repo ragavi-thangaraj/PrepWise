@@ -4,6 +4,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:prepwise/theme_controller.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ProfilePage extends StatefulWidget {
   @override
@@ -27,12 +29,14 @@ class _ProfilePageState extends State<ProfilePage> {
   final TextEditingController _experienceController = TextEditingController();
   final TextEditingController _domainController = TextEditingController();
   final TextEditingController _jobAreaController = TextEditingController();
+  final TextEditingController _interestController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _loadProfileImage();
     _fetchUserDetails();
+    _loadInterestsLocally();
   }
 
   Future<void> _fetchUserDetails() async {
@@ -122,6 +126,21 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
+  Future<void> _saveInterestsLocally() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('user_interests', _userInterests);
+  }
+
+  Future<void> _loadInterestsLocally() async {
+    final prefs = await SharedPreferences.getInstance();
+    final localInterests = prefs.getStringList('user_interests');
+    if (localInterests != null && localInterests.isNotEmpty) {
+      setState(() {
+        _userInterests = localInterests;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -168,9 +187,22 @@ class _ProfilePageState extends State<ProfilePage> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(_userName ?? 'Full Name', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+                      Text(
+                        _userName ?? 'Full Name',
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : Colors.black,
+                        ),
+                      ),
                       SizedBox(height: 6),
-                      Text(_userEmail ?? 'Email', style: TextStyle(fontSize: 16, color: Colors.grey[700])),
+                      Text(
+                        _userEmail ?? 'Email',
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: isDark ? Colors.white : Colors.black,
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -237,6 +269,8 @@ class _ProfilePageState extends State<ProfilePage> {
                                   });
                                 }
                               },
+                              color: isDark ? Colors.deepPurpleAccent.withOpacity(0.7) : null,
+                              splashColor: isDark ? Colors.deepPurple.withOpacity(0.2) : null,
                             ),
                           ],
                         ),
@@ -275,6 +309,8 @@ class _ProfilePageState extends State<ProfilePage> {
                                   });
                                 }
                               },
+                              color: isDark ? Colors.deepPurpleAccent.withOpacity(0.7) : null,
+                              splashColor: isDark ? Colors.deepPurple.withOpacity(0.2) : null,
                             ),
                           ],
                         ),
@@ -297,23 +333,67 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
               Text('Interests', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
               SizedBox(height: 12),
-              Wrap(
-                spacing: 12,
-                runSpacing: 8,
-                children: _userInterests.isNotEmpty
-                    ? _userInterests.map((interest) => Chip(
-                          label: Text(interest),
-                          backgroundColor: Colors.deepPurple.shade50,
-                          labelStyle: TextStyle(color: Colors.deepPurple),
-                        )).toList()
-                    : [Text('No interests added', style: TextStyle(color: Colors.grey))],
+              Row(
+                children: [
+                  Expanded(
+                    child: Wrap(
+                      spacing: 12,
+                      runSpacing: 8,
+                      children: _userInterests.isNotEmpty
+                          ? _userInterests.map((interest) => Chip(
+                                label: Text(interest, style: TextStyle(color: isDark ? Colors.white : Colors.deepPurple)),
+                                backgroundColor: isDark ? Colors.deepPurple.withOpacity(0.3) : Colors.deepPurple.shade50,
+                                onDeleted: () {
+                                  setState(() {
+                                    _userInterests.remove(interest);
+                                  });
+                                },
+                              )).toList()
+                          : [Text('No interests added', style: TextStyle(color: isDark ? Colors.white : Colors.grey))],
+                    ),
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.add),
+                    tooltip: 'Add Interest',
+                    onPressed: () async {
+                      final value = await showDialog<String>(
+                        context: context,
+                        builder: (context) {
+                          final TextEditingController _dialogController = TextEditingController();
+                          return AlertDialog(
+                            title: Text('Add Interest'),
+                            content: TextField(
+                              controller: _dialogController,
+                              decoration: InputDecoration(hintText: 'Enter interest'),
+                              autofocus: true,
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: Text('Cancel'),
+                              ),
+                              TextButton(
+                                onPressed: () => Navigator.pop(context, _dialogController.text.trim()),
+                                child: Text('Add'),
+                              ),
+                            ],
+                          );
+                        },
+                      );
+                      if (value != null && value.isNotEmpty && !_userInterests.contains(value)) {
+                        setState(() {
+                          _userInterests.add(value);
+                        });
+                        _saveInterestsLocally();
+                      }
+                    },
+                    color: isDark ? Colors.deepPurpleAccent.withOpacity(0.7) : null,
+                    splashColor: isDark ? Colors.deepPurple.withOpacity(0.2) : null,
+                  ),
+                ],
               ),
               SizedBox(height: 24),
               SizedBox(height: 32),
-              Divider(height: 1, thickness: 1, color: Colors.deepPurple.shade50),
-              SizedBox(height: 16),
-              Text('Settings', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
-              SizedBox(height: 16),
               Center(
                 child: ElevatedButton(
                   onPressed: () async {
@@ -331,6 +411,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   child: Text('Logout', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
                 ),
               ),
+              SizedBox(height: 16),
             ],
           ),
         ),
@@ -339,10 +420,11 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _buildInfoField(String label, String? value) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(fontSize: 16, color: Colors.grey[700])),
+        Text(label, style: TextStyle(fontSize: 16, color: isDark ? Colors.white : Colors.grey[700])),
         SizedBox(height: 4),
         Container(
           width: double.infinity,
@@ -352,13 +434,17 @@ class _ProfilePageState extends State<ProfilePage> {
             borderRadius: BorderRadius.circular(10),
             color: Colors.deepPurple.shade50.withOpacity(0.2),
           ),
-          child: Text(value?.isNotEmpty == true ? value! : '-', style: TextStyle(fontSize: 16)),
+          child: Text(
+            value?.isNotEmpty == true ? value! : '-',
+            style: TextStyle(fontSize: 16, color: isDark ? Colors.white : Colors.black),
+          ),
         ),
       ],
     );
   }
 
   Widget _buildListField(String label, List<String> values) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.only(bottom: 4.0),
       child: Column(
@@ -369,7 +455,7 @@ class _ProfilePageState extends State<ProfilePage> {
             children: [
               Container(
                 width: 120,
-                child: Text(label, style: TextStyle(fontSize: 16, color: Colors.grey[700], fontWeight: FontWeight.w500)),
+                child: Text(label, style: TextStyle(fontSize: 16, color: isDark ? Colors.white : Colors.grey[700], fontWeight: FontWeight.w500)),
               ),
               Expanded(
                 child: values.isNotEmpty
@@ -377,14 +463,14 @@ class _ProfilePageState extends State<ProfilePage> {
                         spacing: 8,
                         runSpacing: 4,
                         children: values.map((v) => Chip(
-                          label: Text(v),
-                          backgroundColor: Colors.deepPurple.shade50,
+                          label: Text(v, style: TextStyle(color: isDark ? Colors.white : Colors.deepPurple)),
+                          backgroundColor: isDark ? Colors.deepPurple.withOpacity(0.3) : Colors.deepPurple.shade50,
                           labelStyle: TextStyle(color: Colors.deepPurple),
                         )).toList(),
                       )
                     : Padding(
                         padding: const EdgeInsets.only(top: 4.0),
-                        child: Text('-', style: TextStyle(fontSize: 16)),
+                        child: Text('-', style: TextStyle(fontSize: 16, color: isDark ? Colors.white : Colors.black)),
                       ),
               ),
             ],

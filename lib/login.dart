@@ -13,7 +13,6 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   bool isEmail = true;
   bool isLoading = false;
-  bool _isDark = false;
   String? errorMessage;
   List<TextEditingController> otpControllers = List.generate(
     4,
@@ -29,7 +28,7 @@ class _LoginPageState extends State<LoginPage> {
     final otpBoxSize = (screenWidth - 80) / 4;
 
     return Scaffold(
-      backgroundColor: _isDark ? Color(0xFF181A20) : Colors.white,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark ? Color(0xFF181A20) : Colors.white,
       resizeToAvoidBottomInset: false,
       body: Stack(
         fit: StackFit.expand,
@@ -44,10 +43,10 @@ class _LoginPageState extends State<LoginPage> {
                       padding: const EdgeInsets.all(16.0),
                       child: IconButton(
                         icon: Icon(
-                          _isDark ? Icons.light_mode : Icons.dark_mode,
+                          Theme.of(context).brightness == Brightness.dark ? Icons.light_mode : Icons.dark_mode,
                           color: Color(0xFF6D5BFF),
                         ),
-                        onPressed: () => setState(() => _isDark = !_isDark),
+                        onPressed: () => setState(() => Theme.of(context).brightness == Brightness.dark),
                       ),
                     ),
                   ),
@@ -64,7 +63,7 @@ class _LoginPageState extends State<LoginPage> {
                           fontSize: 32,
                           fontWeight: FontWeight.w300,
                           letterSpacing: 1.2,
-                          color: _isDark ? Colors.white : Colors.black,
+                          color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black,
                         ),
                       ),
                       SizedBox(height: 40),
@@ -76,18 +75,18 @@ class _LoginPageState extends State<LoginPage> {
                             TextFormField(
                               controller: _loginController,
                               style: TextStyle(
-                                color: _isDark ? Colors.white : Colors.black,
+                                color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black,
                               ),
                               decoration: InputDecoration(
                                 hintText: 'Enter Email or Phone Number',
                                 hintStyle: TextStyle(
-                                  color: _isDark ? Colors.grey[400] : Colors.grey[600],
+                                  color: Theme.of(context).brightness == Brightness.dark ? Colors.grey[400] : Colors.grey[600],
                                 ),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                                 filled: true,
-                                fillColor: _isDark ? Color(0xFF23243A) : Colors.white,
+                                fillColor: Theme.of(context).brightness == Brightness.dark ? Color(0xFF23243A) : Colors.white,
                               ),
                               onChanged: (value) {
                                 setState(() {
@@ -113,18 +112,18 @@ class _LoginPageState extends State<LoginPage> {
                                 controller: _passwordController,
                                 obscureText: true,
                                 style: TextStyle(
-                                  color: _isDark ? Colors.white : Colors.black,
+                                  color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black,
                                 ),
                                 decoration: InputDecoration(
                                   hintText: 'Password',
                                   hintStyle: TextStyle(
-                                    color: _isDark ? Colors.grey[400] : Colors.grey[600],
+                                    color: Theme.of(context).brightness == Brightness.dark ? Colors.grey[400] : Colors.grey[600],
                                   ),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(16),
                                   ),
                                   filled: true,
-                                  fillColor: _isDark ? Color(0xFF23243A) : Colors.white,
+                                  fillColor: Theme.of(context).brightness == Brightness.dark ? Color(0xFF23243A) : Colors.white,
                                 ),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
@@ -144,7 +143,7 @@ class _LoginPageState extends State<LoginPage> {
                                       style: TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w300,
-                                        color: _isDark ? Colors.white : Colors.black,
+                                        color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black,
                                       ),
                                     ),
                                   ),
@@ -161,7 +160,7 @@ class _LoginPageState extends State<LoginPage> {
                                           textAlign: TextAlign.center,
                                           style: TextStyle(
                                             fontSize: 24,
-                                            color: _isDark ? Colors.white : Colors.black,
+                                            color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black,
                                           ),
                                           keyboardType: TextInputType.number,
                                           inputFormatters: [
@@ -173,7 +172,7 @@ class _LoginPageState extends State<LoginPage> {
                                               borderRadius: BorderRadius.circular(16),
                                             ),
                                             filled: true,
-                                            fillColor: _isDark ? Color(0xFF23243A) : Colors.white,
+                                            fillColor: Theme.of(context).brightness == Brightness.dark ? Color(0xFF23243A) : Colors.white,
                                             contentPadding: EdgeInsets.zero,
                                           ),
                                           onChanged: (value) {
@@ -197,7 +196,7 @@ class _LoginPageState extends State<LoginPage> {
                             Container(
                               width: double.infinity,
                               decoration: BoxDecoration(
-                                gradient: !_isDark
+                                gradient: Theme.of(context).brightness != Brightness.dark
                                     ? LinearGradient(
                                         colors: [Color(0xFF6D5BFF), Color(0xFF2196F3)],
                                       )
@@ -215,7 +214,7 @@ class _LoginPageState extends State<LoginPage> {
                                 onPressed: isLoading ? null : _handleLogin,
                                 style: ElevatedButton.styleFrom(
                                   padding: EdgeInsets.symmetric(vertical: 16),
-                                  backgroundColor: _isDark ? Colors.black : Colors.transparent,
+                                  backgroundColor: Theme.of(context).brightness == Brightness.dark ? Colors.black : Colors.transparent,
                                   foregroundColor: Colors.white,
                                   elevation: 0,
                                   shape: RoundedRectangleBorder(
